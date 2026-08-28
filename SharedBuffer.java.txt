@@ -1,0 +1,41 @@
+public class SharedBuffer {
+    private int value;
+    private boolean hasData = false;
+
+    // Producer puts data into the buffer
+    public synchronized void put(int newValue) throws InterruptedException {
+
+        // Wait if buffer is already full
+        while (hasData) {
+            System.out.println("[Producer] Buffer full, waiting...");
+            wait();
+        }
+
+        value = newValue;
+        hasData = true;
+
+        System.out.println("[Producer] Produced: " + value);
+
+        // Wake up the waiting Consumer
+        notify();
+    }
+
+    // Consumer takes data from the buffer
+    public synchronized int take() throws InterruptedException {
+
+        // Wait if buffer is empty
+        while (!hasData) {
+            System.out.println("[Consumer] Buffer empty, waiting...");
+            wait();
+        }
+
+        hasData = false;
+
+        System.out.println("[Consumer] Consumed: " + value);
+
+        // Wake up the waiting Producer
+        notify();
+
+        return value;
+    }
+}
